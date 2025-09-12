@@ -13,62 +13,60 @@ import {CheckboxModule} from 'primeng/checkbox';
 
 @Component({
   selector: 'app-csv-filter',
-  imports: [ListboxModule, FormsModule, CheckboxModule  ,JsonPipe, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
+  imports: [ListboxModule, FormsModule, CheckboxModule, JsonPipe, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
   template: `
+    <div class="csv-filter w-[100%] h-[100%] flex flex-col gap-1">
+      <p-inputgroup>
+        <p-inputgroup-addon>
+          <p-checkbox [(ngModel)]="checked1" [binary]="true"/>
+        </p-inputgroup-addon>
 
-    <p-listbox #listbox class="!bg-inherit !border-none !shadow-none" listStyleClass="!border-2 !border-indigo-600"
-               [options]="optionsDisplay()"
-               [(ngModel)]="selectedAvailableOptions"
-               (onChange)="onSelectedAvailableOptionsChange($event)"
-               [multiple]="true"
-               [checkbox]="true"
-               optionLabel="label"
-               optionValue="value"
-               [showToggleAll]="false"
-               [virtualScroll]="false"
-               [virtualScrollItemSize]="32"
-               [filter]="true"
+        <input pInputText type="text" [(ngModel)]="filterValue"
+               (ngModelChange)="onFilterValueChange($event, listbox)"
+               [pKeyFilter]="allowSpaceAndNum"
 
-               [filterBy]="'label'"
-    >
+        />
+        <p-inputgroup-addon>
+          <i class="pi pi-filter-fill"></i>
+        </p-inputgroup-addon>
+      </p-inputgroup>
+      <p-listbox #listbox class="!bg-inherit !border-none !shadow-none"
 
-      <ng-template #filter let-context>
-        <p-inputgroup>
+                 [options]="optionsDisplay()"
+                 [(ngModel)]="selectedAvailableOptions"
+                 (onChange)="onSelectedAvailableOptionsChange($event)"
+                 [multiple]="true"
+                 [checkbox]="true"
+                 optionLabel="label"
+                 optionValue="value"
+                 [showToggleAll]="false"
+                 [virtualScroll]="false"
+                 [virtualScrollItemSize]="32"
+                 [filter]="false"
 
-          <input pInputText type="text" [(ngModel)]="filterValue"
-                 (ngModelChange)="onFilterValueChange($event, listbox)"
-                 [pKeyFilter]="allowSpaceAndNum"
-
-          />
-          <p-inputgroup-addon>
-            <i class="pi pi-search"></i>
-          </p-inputgroup-addon>
-        </p-inputgroup>
+                 [filterBy]="'label'"
+      >
 
 
-      </ng-template>
-    </p-listbox>
+      </p-listbox>
 
-    @if (filterNotFoundInOptions().length > 0) {
-      {{ filterNotFoundInOptions().length }}
-      <div>
-        @for (x of filterNotFoundInOptions(); track x) {
-          <p-tag icon="pi pi-times" severity="danger" (click)="removeIdFromUnavailable(x)">{{ x }}</p-tag>
-        }
-      </div>
-    }
-
+      @if (filterNotFoundInOptions().length > 0) {
+        {{ filterNotFoundInOptions().length }}
+        <div>
+          @for (x of filterNotFoundInOptions(); track x) {
+            <p-tag icon="pi pi-times" severity="danger" (click)="removeIdFromUnavailable(x)">{{ x }}</p-tag>
+          }
+        </div>
+      }
+    </div>
   `,
   styles: `
 
-
-
-    div {
-      background-color: lightgray;
-      padding: 0.5rem;
-      border-radius: 0.5rem;
-      margin-top: 0.5rem;
+    /*  As of version 20 primeng doesn't provide a better way to do this.*/
+    :host ::ng-deep .csv-filter .p-listbox-option {
+      padding: 0.1rem 0.75rem;
     }
+
   `
 })
 export class CsvNumberFilter {
@@ -76,7 +74,7 @@ export class CsvNumberFilter {
   optionLabel = input('name');
   optionValue = input('id');
   optionsSet = computed(() => new Set(this.options()));
-
+  checked1 = model(false);
   allowSpaceAndNum: RegExp = /^[\d\s]+$/;
 
   removeIdFromUnavailable(id: number) {
