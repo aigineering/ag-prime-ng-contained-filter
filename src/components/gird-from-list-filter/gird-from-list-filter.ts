@@ -1,4 +1,4 @@
-import type {ElementRef} from '@angular/core';
+import {computed, ElementRef, signal} from '@angular/core';
 import {Component, ViewChild} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 
@@ -23,19 +23,20 @@ import {CsvNumberFilter} from '../csv-filter/csv-filter';
     margin-bottom: 8px;
   }`],
   template: `
-    <div class="person-filter">
-      <div>Custom Athlete Filter</div>
-      <div>
-        <input
-          #eFilterText
-          type="text"
-          [(ngModel)]="filterText"
-          (ngModelChange)="onInputChanged()"
-          placeholder="Full name search..."
-        />
-      </div>
-      <app-csv-filter [options]="[1,2,3]"></app-csv-filter>
-    </div>
+    <!--    <div class="person-filter hidden">-->
+    <!--      <div>Custom Athlete Filter</div>-->
+    <!--      <div>-->
+    <!--        <input-->
+    <!--          #eFilterText-->
+    <!--          type="text"-->
+    <!--          [(ngModel)]="filterText"-->
+    <!--          (ngModelChange)="onInputChanged()"-->
+    <!--          placeholder="Full name search..."-->
+    <!--        />-->
+    <!--      </div>-->
+    <!--    </div>-->
+    <app-csv-filter class="!p-1" [options]="filterOptions()"></app-csv-filter>
+
   `,
 })
 export class GirdFromListFilter implements IFilterDisplayAngularComp<any, any, string> {
@@ -45,9 +46,28 @@ export class GirdFromListFilter implements IFilterDisplayAngularComp<any, any, s
   filterText = '';
 
   agInit(params: FilterDisplayParams<any, any, string>): void {
+    console.log("GirdFromListFilter agInit", params);
     this.filterParams = params;
     this.refresh(params);
+    this.rebuildIndex();
+
   }
+
+  filterPresentOptions = signal(new Set<number>([]));
+
+  rebuildIndex() {
+    const values = new Set<number>([]);
+
+    this.filterParams.api.forEachNode((node) => {
+      const value = this.filterParams.getValue(node);
+      values.add(value);
+
+    });
+    console.log("GirdFromListFilter rebuildIndex", values);
+    this.filterPresentOptions.set(values);
+  }
+
+  filterOptions = computed(() => Array.from(this.filterPresentOptions()))
 
   refresh(newParams: FilterDisplayParams<any, any, string, any>): boolean {
     const currentValue = this.filterText;
@@ -58,14 +78,23 @@ export class GirdFromListFilter implements IFilterDisplayAngularComp<any, any, s
     return true;
   }
 
+  onNewRowsLoaded() {
+    console.log("New Rows Loaded ");
+    // this.options = values;
+    this.rebuildIndex();
+
+  }
+
   onInputChanged() {
+    console.log("GirdFromListFilter agOnInputChanged", this.filterParams);
     this.filterParams.onModelChange(this.filterText == null || this.filterText === '' ? null : this.filterText);
   }
 
   afterGuiAttached(params?: IAfterGuiAttachedParams): void {
-    if (!params?.suppressFocus) {
+    console.log("GirdFromListFilter afterGuiAttached", params);
+    if (!params?.suppressFocus && this.eFilterText) {
       // focus the input element for keyboard navigation
-      this.eFilterText!.nativeElement.focus();
+      this.eFilterText.nativeElement.focus();
     }
   }
 }

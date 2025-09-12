@@ -15,8 +15,8 @@ import {CheckboxModule} from 'primeng/checkbox';
   selector: 'app-csv-filter',
   imports: [ListboxModule, FormsModule, CheckboxModule, JsonPipe, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
   template: `
-    <div class="csv-filter w-[100%] h-[100%] flex flex-col gap-1">
-      <p-inputgroup>
+    <div class="m-3 h-8 flex flex-col gap-1 ">
+      <p-inputgroup class="h-8">
         <p-inputgroup-addon>
           <p-checkbox [(ngModel)]="checked1" [binary]="true"/>
         </p-inputgroup-addon>
@@ -30,6 +30,9 @@ import {CheckboxModule} from 'primeng/checkbox';
           <i class="pi pi-filter-fill"></i>
         </p-inputgroup-addon>
       </p-inputgroup>
+    </div>
+    <div class="flex flex-col gap-1 ">
+
       <p-listbox #listbox class="!bg-inherit !border-none !shadow-none"
 
                  [options]="optionsDisplay()"
@@ -40,8 +43,8 @@ import {CheckboxModule} from 'primeng/checkbox';
                  optionLabel="label"
                  optionValue="value"
                  [showToggleAll]="false"
-                 [virtualScroll]="false"
-                 [virtualScrollItemSize]="32"
+                 [virtualScroll]="true"
+                 [virtualScrollItemSize]="20"
                  [filter]="false"
 
                  [filterBy]="'label'"
@@ -61,6 +64,9 @@ import {CheckboxModule} from 'primeng/checkbox';
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+    }
 
     /*  As of version 20 primeng doesn't provide a better way to do this.*/
     :host ::ng-deep .csv-filter .p-listbox-option {

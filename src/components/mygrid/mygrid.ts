@@ -20,17 +20,16 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   selector: "my-grid",
   template: `
     <div class="content flex flex-col h-full w-full">
-      <div class=" mb-2 h-[30vh] w-[20vw]">
-        <app-csv-filter class="" [options]="optionsForFilter()"></app-csv-filter>
-      </div>
-      <!-- The AG Grid component, with Dimensions, CSS Theme, Row Data, and Column Definition -->
-<!--      <ag-grid-angular-->
-<!--        class="w-full h-[70vh]"-->
-<!--        [rowData]="rowData()"-->
-<!--        [columnDefs]="colDefs"-->
-<!--        (gridReady)="onGridReady($event)"-->
+      <!--      <div class=" mb-2 w-[20vw]">-->
+      <!--        <app-csv-filter class="" [options]="optionsForFilter()"></app-csv-filter>-->
+      <!--      </div>-->
+      <ag-grid-angular
+        class="w-full h-[70vh]"
+        [rowData]="rowData()"
+        [columnDefs]="colDefs"
+        (gridReady)="onGridReady($event)"
 
-<!--      />-->
+      />
     </div>
   `,
 })
@@ -43,13 +42,18 @@ export class MyGrid {
   rowData = signal([] as any[]);
   // Column Definitions: Defines & controls grid columns.
   colDefs: ColDef[] = [
-    {field: "id", filter: 'agSetColumnFilter'},
+    {field: "id", filter: {component: GirdFromListFilter, doesFilterPass: doesFilterPass}},
     {
-      field: "mission", filter: {component: GirdFromListFilter, doesFilterPass: doesFilterPass},
+      field: "date", filter: 'agSetColumnFilter', filterParams: {
+        treeList: false
+      }
+    },
+
+    {
+      field: "mission",
     },
     {field: "company"},
     {field: "location"},
-    {field: "date"},
     {field: "price"},
     {field: "successful"},
     {field: "rocket"}
