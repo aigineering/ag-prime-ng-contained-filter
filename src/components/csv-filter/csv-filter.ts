@@ -34,7 +34,7 @@ import {CheckboxModule} from 'primeng/checkbox';
     <div class="flex flex-col gap-1 ">
 
       <p-listbox #listbox class="!bg-inherit !border-none !shadow-none"
-
+                 [filterValue]="listFilterValue()"
                  [options]="optionsDisplay()"
                  [(ngModel)]="selectedAvailableOptions"
                  (onChange)="onSelectedAvailableOptionsChange($event)"
@@ -140,10 +140,25 @@ export class CsvNumberFilter {
     this.selectedUnavailableOptions.set(untracked(() => this.filterNotFoundInOptions()));
   }
 
+  listFilterValue = computed(() => {
+    if (this.filterValue() === '') {
+      return '';
+    }
+    const lastPart = this.filterValue().split(this.inputSeparator()).pop() ?? '';
+    if (lastPart === '') {
+      return '';
+    }
+    const num = parseInt(lastPart, 10);
+    if (isNaN(num)) {
+      return '';
+    }
+    if (this.optionsSet().has(num)) {
+      return ''
+    }
+    return lastPart;
+  });
+
   onFilterValueChange(newValue: string | number, opts: any) {
-    const val: string = typeof newValue === 'number' ? newValue.toString() : newValue;
-    const lastPart = val.split(this.inputSeparator()).pop() ?? '';
-    opts.filterValue = lastPart;
     this.applyFilterValueToModels();
   }
 

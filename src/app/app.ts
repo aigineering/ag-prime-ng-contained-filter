@@ -6,10 +6,10 @@ import {MyGrid} from '../components/mygrid/mygrid';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, ButtonDemo, CsvNumberFilter, MyGrid],
+  imports: [RouterOutlet, ButtonDemo, CsvNumberFilter, MyGrid,],
   template: `
     <div class="w-screen h-screen flex flex-col gap-1">
-      <my-grid class="h-[75vh]"></my-grid>
+      <my-grid class="h-screen"></my-grid>
 
     </div>
   `,

@@ -1,11 +1,10 @@
-import {computed, ElementRef, signal} from '@angular/core';
+import {computed, ElementRef, model, signal} from '@angular/core';
 import {Component, ViewChild} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 
-import type {IFilterDisplayAngularComp,} from 'ag-grid-angular';
-import type {FilterDisplayParams, IAfterGuiAttachedParams, DoesFilterPassParams} from 'ag-grid-community';
 import {CsvNumberFilter} from '../csv-filter/csv-filter';
-
+import type {IFilterDisplayAngularComp} from 'ag-grid-angular';
+import type {DoesFilterPassParams, FilterDisplayParams, IAfterGuiAttachedParams} from 'ag-grid-community';
 
 @Component({
   standalone: true,
@@ -35,7 +34,8 @@ import {CsvNumberFilter} from '../csv-filter/csv-filter';
     <!--        />-->
     <!--      </div>-->
     <!--    </div>-->
-    <app-csv-filter class="!p-1" [options]="filterOptions()"></app-csv-filter>
+    <app-csv-filter class="!p-1" [options]="filterOptions()" [(filterValue)]="filterText"
+                    (filterValueChange)="onInputChanged($event)"></app-csv-filter>
 
   `,
 })
@@ -43,11 +43,12 @@ export class GirdFromListFilter implements IFilterDisplayAngularComp<any, any, s
   @ViewChild('eFilterText') eFilterText!: ElementRef;
 
   filterParams!: FilterDisplayParams<any, any, string>;
-  filterText = '';
+  filterText = model('');
 
   agInit(params: FilterDisplayParams<any, any, string>): void {
     console.log("GirdFromListFilter agInit", params);
     this.filterParams = params;
+
     this.refresh(params);
     this.rebuildIndex();
 
@@ -70,10 +71,10 @@ export class GirdFromListFilter implements IFilterDisplayAngularComp<any, any, s
   filterOptions = computed(() => Array.from(this.filterPresentOptions()))
 
   refresh(newParams: FilterDisplayParams<any, any, string, any>): boolean {
-    const currentValue = this.filterText;
+    const currentValue = this.filterText();
     const newValue = newParams.model ?? '';
     if (newValue !== currentValue) {
-      this.filterText = newValue;
+      this.filterText.set(newValue);
     }
     return true;
   }
@@ -85,9 +86,10 @@ export class GirdFromListFilter implements IFilterDisplayAngularComp<any, any, s
 
   }
 
-  onInputChanged() {
-    console.log("GirdFromListFilter agOnInputChanged", this.filterParams);
-    this.filterParams.onModelChange(this.filterText == null || this.filterText === '' ? null : this.filterText);
+  onInputChanged = (newValue: string) => {
+    console.log("GirdFromListFilter agOnInputChanged", newValue);
+    // this.filterText.set(newValue);
+    this.filterParams.onModelChange(this.filterText());
   }
 
   afterGuiAttached(params?: IAfterGuiAttachedParams): void {
@@ -106,15 +108,15 @@ export function doesFilterPass({
                                }: DoesFilterPassParams<any, any, string>): boolean {
   // make sure each word passes separately, ie search for firstname, lastname
   let passed = true;
-  console.log("Does Filter Pass: ", {model, node, handlerParams});
-  model
-    .toLowerCase()
-    .split(" ")
-    .forEach((filterWord) => {
-      const value = handlerParams.getValue(node);
-      if (value.toString().toLowerCase().indexOf(filterWord) < 0) {
-        passed = false;
-      }
-    });
-  return passed;
+  console.log("Does Filter Pass: ", {model, node});
+  const value = handlerParams.getValue(node) as number;
+  if (model == null || model === '') {
+    return true;
+  }
+  // convert "123 345" to [123, 345]
+  const modelParts = model.split(' ').map(x => parseInt(x)).filter(x => !isNaN(x));
+  if (modelParts.length === 0) {
+    return true;
+  }
+  return modelParts.indexOf(value) >= 0;
 }
