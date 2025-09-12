@@ -3,3 +3,11 @@
 @import "primeicons/primeicons.css";
 
 /* You can add global styles to this file, and also import other style files */
+html {
+  color-scheme: light !important;
+  /*margin: 0;*/
+  height: 100%;
+  width: 100%;
+  font-size: 12px;
+  /* Suggests a light color scheme */
+}

@@ -4,13 +4,21 @@ import {provideAnimationsAsync} from '@angular/platform-browser/animations/async
 import {providePrimeNG} from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
 import {routes} from './app.routes';
+import {AgGrid} from '../setup/ag-grid';
+
+
+AgGrid.registerModules();
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideAnimationsAsync(),
     providePrimeNG({
       theme: {
-        preset: Aura
+        preset: Aura,
+        options: {
+          darkModeSelector: false // Set to false to disable dark mode
+
+        }
       }
     }),
     provideBrowserGlobalErrorListeners(),
