@@ -9,8 +9,9 @@ import {MyGrid} from '../components/mygrid/mygrid';
   imports: [RouterOutlet, ButtonDemo, CsvNumberFilter, MyGrid],
   template: `
     <div class="w-full h-full flex flex-col gap-1">
-      <app-csv-filter></app-csv-filter>
-      <my-grid></my-grid>
+      <!--      <my-grid></my-grid>-->
+      <app-csv-filter [options]="[1,2,3]" class="w-[200px]"></app-csv-filter>
+
     </div>
   `,
   styles: [``],

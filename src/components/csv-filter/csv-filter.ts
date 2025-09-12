@@ -9,13 +9,14 @@ import {FluidModule} from 'primeng/fluid';
 import {InputGroupModule} from 'primeng/inputgroup';
 import {InputGroupAddonModule} from 'primeng/inputgroupaddon';
 import {KeyFilterModule} from 'primeng/keyfilter';
+import {CheckboxModule} from 'primeng/checkbox';
 
 @Component({
   selector: 'app-csv-filter',
-  imports: [ListboxModule, FormsModule, JsonPipe, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
+  imports: [ListboxModule, FormsModule, CheckboxModule  ,JsonPipe, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
   template: `
 
-    <p-listbox #listbox
+    <p-listbox #listbox class="!bg-inherit !border-none !shadow-none" listStyleClass="!border-2 !border-indigo-600"
                [options]="optionsDisplay()"
                [(ngModel)]="selectedAvailableOptions"
                (onChange)="onSelectedAvailableOptionsChange($event)"
@@ -24,12 +25,13 @@ import {KeyFilterModule} from 'primeng/keyfilter';
                optionLabel="label"
                optionValue="value"
                [showToggleAll]="false"
-               [virtualScroll]="true"
+               [virtualScroll]="false"
                [virtualScrollItemSize]="32"
                [filter]="true"
 
                [filterBy]="'label'"
     >
+
       <ng-template #filter let-context>
         <p-inputgroup>
 
@@ -47,14 +49,27 @@ import {KeyFilterModule} from 'primeng/keyfilter';
       </ng-template>
     </p-listbox>
 
-    <div id="">
-      @for (x of filterNotFoundInOptions(); track x) {
-        <p-tag icon="pi pi-times" severity="danger" (click)="removeIdFromUnavailable(x)">{{ x }}</p-tag>
-      }
-    </div>
+    @if (filterNotFoundInOptions().length > 0) {
+      {{ filterNotFoundInOptions().length }}
+      <div>
+        @for (x of filterNotFoundInOptions(); track x) {
+          <p-tag icon="pi pi-times" severity="danger" (click)="removeIdFromUnavailable(x)">{{ x }}</p-tag>
+        }
+      </div>
+    }
 
   `,
-  styles: ``
+  styles: `
+
+
+
+    div {
+      background-color: lightgray;
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      margin-top: 0.5rem;
+    }
+  `
 })
 export class CsvNumberFilter {
   filterValue = model('');
@@ -129,9 +144,7 @@ export class CsvNumberFilter {
   }
 
   #countriesService = inject(Countries);
-  options = computed(() => {
-    return this.#countriesService.countries().map(c => c.id!).sort((a, b) => a - b);
-  })
+  options = input.required<number[]>();
   selectedAvailableOptions = model([] as number[])
   selectedUnavailableOptions = model([] as number[])
   inputSeparator = input(' ')
