@@ -8,10 +8,11 @@ import {TagModule} from 'primeng/tag';
 import {FluidModule} from 'primeng/fluid';
 import {InputGroupModule} from 'primeng/inputgroup';
 import {InputGroupAddonModule} from 'primeng/inputgroupaddon';
+import {KeyFilterModule} from 'primeng/keyfilter';
 
 @Component({
   selector: 'app-csv-filter',
-  imports: [ListboxModule, FormsModule, JsonPipe, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
+  imports: [ListboxModule, FormsModule, JsonPipe, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
   template: `
 
     <p-listbox #listbox
@@ -26,6 +27,7 @@ import {InputGroupAddonModule} from 'primeng/inputgroupaddon';
                [virtualScroll]="true"
                [virtualScrollItemSize]="32"
                [filter]="true"
+
                [filterBy]="'label'"
     >
       <ng-template #filter let-context>
@@ -33,6 +35,7 @@ import {InputGroupAddonModule} from 'primeng/inputgroupaddon';
 
           <input pInputText type="text" [(ngModel)]="filterValue"
                  (ngModelChange)="onFilterValueChange($event, listbox)"
+                 [pKeyFilter]="allowSpaceAndNum"
 
           />
           <p-inputgroup-addon>
@@ -60,22 +63,21 @@ export class CsvNumberFilter {
   optionValue = input('id');
   optionsSet = computed(() => new Set(this.options()));
 
+  allowSpaceAndNum: RegExp = /^[\d\s]+$/;
+
   removeIdFromUnavailable(id: number) {
     const newFilterArray = this.filterArray().filter(v => v !== id);
     this.filterValue.set(newFilterArray.sort((a, b) => a - b).join(this.inputSeparator()));
     this.applyFilterValueToModels();
   }
 
-  optionsDisplay = computed(() => {
-    const x = this.options().map(id => {
+  optionsDisplay = computed(() =>
+    this.options().map(id => {
       return {
         label: id!,
         value: id!
       };
-    });
-    console.log("Options display:", x);
-    return x;
-  });
+    }));
 
   parseFilterValue(filterValue: string) {
     return filterValue.split(this.inputSeparator()).map(v => parseInt(v, 10)).filter(v => !isNaN(v));
@@ -88,7 +90,7 @@ export class CsvNumberFilter {
     return this.filterArray().filter(x => this.optionsSet().has(x));
   });
   filterNotFoundInOptions = computed(() => {
-    return this.filterArray().filter(x => !this.optionsSet().has(x));
+    return this.filterArray().filter(x => !this.optionsSet().has(x)).sort((a, b) => a - b);
 
   });
 
@@ -121,9 +123,10 @@ export class CsvNumberFilter {
     this.selectedUnavailableOptions.set(untracked(() => this.filterNotFoundInOptions()));
   }
 
-  onFilterValueChange(newValue: string, opts: any) {
-    console.log(newValue, "opts:", opts);
-    const lastPart = newValue.split(this.inputSeparator()).pop() ?? '';
+  onFilterValueChange(newValue: string | number, opts: any) {
+    const val: string = typeof newValue === 'number' ? newValue.toString() : newValue;
+    console.log(val, "opts:", opts);
+    const lastPart = val.split(this.inputSeparator()).pop() ?? '';
     opts.filterValue = lastPart;
     this.applyFilterValueToModels();
   }
