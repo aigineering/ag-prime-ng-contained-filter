@@ -52,8 +52,7 @@ import {KeyFilterModule} from 'primeng/keyfilter';
         <p-tag icon="pi pi-times" severity="danger" (click)="removeIdFromUnavailable(x)">{{ x }}</p-tag>
       }
     </div>
-    Available:  {{ selectedAvailableOptions() | json }} | Unavailable:
-    {{ selectedUnavailableOptions() | json }}
+
   `,
   styles: ``
 })
@@ -112,7 +111,6 @@ export class CsvNumberFilter {
 
 
     }
-    console.log("onSelectedAvailableOptionsChange:", newOptions.value, newFilterValueSet);
 
     this.filterValue.set(Array.from(newFilterValueSet).sort((a, b) => a - b).join(this.inputSeparator()));
 
@@ -125,7 +123,6 @@ export class CsvNumberFilter {
 
   onFilterValueChange(newValue: string | number, opts: any) {
     const val: string = typeof newValue === 'number' ? newValue.toString() : newValue;
-    console.log(val, "opts:", opts);
     const lastPart = val.split(this.inputSeparator()).pop() ?? '';
     opts.filterValue = lastPart;
     this.applyFilterValueToModels();
@@ -139,16 +136,6 @@ export class CsvNumberFilter {
   selectedUnavailableOptions = model([] as number[])
   inputSeparator = input(' ')
 
-  constructor() {
-    effect(() => {
-      console.log("New filter value:", this.filterValue());
-    });
-    effect(() => {
-      //filterArray
-      console.log("New  filterArray:", this.filterArray());
-
-    });
-  }
 
   protected readonly Array = Array;
 }
