@@ -5,6 +5,7 @@ import {providePrimeNG} from 'primeng/config';
 import Aura from '@primeuix/themes/aura';
 import {routes} from './app.routes';
 import {AgGrid} from '../setup/ag-grid';
+import {provideHttpClient} from '@angular/common/http';
 
 
 AgGrid.registerModules();
@@ -23,6 +24,7 @@ export const appConfig: ApplicationConfig = {
     }),
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
-    provideRouter(routes)
+    provideRouter(routes),
+    provideHttpClient(),
   ]
 };
