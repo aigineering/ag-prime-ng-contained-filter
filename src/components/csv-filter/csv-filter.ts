@@ -18,7 +18,7 @@ import {CheckboxModule} from 'primeng/checkbox';
     <div class="m-3 h-8 flex flex-col gap-1 ">
       <p-inputgroup class="h-8">
         <p-inputgroup-addon>
-          <p-checkbox [(ngModel)]="checked1" [binary]="true"/>
+          <i class="pi pi-filter-fill"></i>
         </p-inputgroup-addon>
 
         <input pInputText type="text" [(ngModel)]="filterValue"
@@ -27,7 +27,7 @@ import {CheckboxModule} from 'primeng/checkbox';
 
         />
         <p-inputgroup-addon>
-          <i class="pi pi-filter-fill"></i>
+          <div class="pi pi-times text-red-400" (click)="reset()"></div>
         </p-inputgroup-addon>
       </p-inputgroup>
     </div>
@@ -46,7 +46,7 @@ import {CheckboxModule} from 'primeng/checkbox';
                  [virtualScroll]="true"
                  [virtualScrollItemSize]="20"
                  [filter]="false"
-
+                 emptyFilterMessage="No results found for '{{ listFilterValue() }}'"
                  [filterBy]="'label'"
       >
 
@@ -54,7 +54,6 @@ import {CheckboxModule} from 'primeng/checkbox';
       </p-listbox>
 
       @if (filterNotFoundInOptions().length > 0) {
-        {{ filterNotFoundInOptions().length }}
         <div>
           @for (x of filterNotFoundInOptions(); track x) {
             <p-tag icon="pi pi-times" severity="danger" (click)="removeIdFromUnavailable(x)">{{ x }}</p-tag>
@@ -135,6 +134,10 @@ export class CsvNumberFilter {
 
   }
 
+  reset() {
+    this.filterValue.set('')
+    this.applyFilterValueToModels();
+  }
   applyFilterValueToModels() {
     this.selectedAvailableOptions.set(untracked(() => this.filterSelected()));
     this.selectedUnavailableOptions.set(untracked(() => this.filterNotFoundInOptions()));

@@ -108,7 +108,6 @@ export function doesFilterPass({
                                }: DoesFilterPassParams<any, any, string>): boolean {
   // make sure each word passes separately, ie search for firstname, lastname
   let passed = true;
-  console.log("Does Filter Pass: ", {model, node});
   const value = handlerParams.getValue(node) as number;
   if (model == null || model === '') {
     return true;

@@ -1,7 +1,14 @@
 import {Component, computed, inject, signal} from "@angular/core";
 
 import {AgGridAngular} from "ag-grid-angular";
-import type {ColDef, GridOptions} from "ag-grid-community";
+import type {
+  ColDef,
+  GridOptions,
+  GridState,
+  SelectableFilterParams,
+  SideBarDef,
+  StateUpdatedEvent
+} from "ag-grid-community";
 import {GridReadyEvent} from "ag-grid-community";
 import {AllCommunityModule, ModuleRegistry} from "ag-grid-community";
 import {HttpClient} from '@angular/common/http';
@@ -21,28 +28,68 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   selector: "my-grid",
   template: `
     <div class="content flex flex-col h-full w-full">
-      <!--      <div class=" mb-2 w-[20vw]">-->
-      <!--        <app-csv-filter class="" [options]="optionsForFilter()"></app-csv-filter>-->
-      <!--      </div>-->
       <ag-grid-angular
         class="w-full h-full"
         [rowData]="rowData()"
         [columnDefs]="colDefs"
         (gridReady)="onGridReady($event)"
         [gridOptions]="gridOptions"
+        (stateUpdated)="stateUpdated($event)"
+        [initialState]="gridStateFromStorage"
+        [sideBar]="sideBar"
+        [defaultColDef]="defaultColDef"
+
 
       />
     </div>
   `,
 })
 export class MyGrid {
+  sideBar: SideBarDef | string | string[] | boolean | null = {
+    toolPanels: [
+      {
+        id: "filters-new",
+        labelDefault: "Filters",
+        labelKey: "filters",
+        iconKey: "filter",
+        toolPanel: "agNewFiltersToolPanel",
+        toolPanelParams: {
+          buttons: ["reset"],
+        },
+      },
+    ],
+    defaultToolPanel: "filters-new",
+  };
+  defaultColDef: ColDef = {
+    flex: 1,
+    minWidth: 100,
+    // allow every column to be aggregated
+    enableValue: true,
+    // allow every column to be grouped
+    enableRowGroup: true,
+    // allow every column to be pivoted
+    enablePivot: true,
+    filter: true,
 
+  };
+  autoGroupColumnDef: ColDef = {
+    minWidth: 200,
+  };
   http = inject(HttpClient);
   // Row Data: The data to be displayed.
 
   gridOptions: GridOptions = {
     enableFilterHandlers: true,
     cellSelection: true
+  }
+
+  // get GridState from local storage
+  gridStateFromStorage: GridState = localStorage.getItem("gridState") ? JSON.parse(localStorage.getItem("gridState")!) : {};
+  stateUpdated = async (event: StateUpdatedEvent<unknown>) => {
+    const gridState: GridState = event.state;
+    console.log("Grid State Updated", {event, gridState});
+    localStorage.setItem("gridState", JSON.stringify(gridState));
+
   }
   rowData = signal([] as any[]);
   // Column Definitions: Defines & controls grid columns.
