@@ -141,7 +141,7 @@ export function doesFilterPassContained({
 }
 
 
-const capitlizePipe = (value: string) => (!value || value.length == 0) ? '' : value.charAt(0).toUpperCase() + value.slice(1);
+// const capitlizePipe = (value: string) => (!value || value.length == 0) ? '' : value.charAt(0).toUpperCase() + value.slice(1);
 
 export const ContainedFilter: ColumnFilter<unknown, number, unknown, number[] | null, unknown> = {
   component: ContainedInNumberFilter,

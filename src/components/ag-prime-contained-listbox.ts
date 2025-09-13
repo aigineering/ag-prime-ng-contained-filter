@@ -25,7 +25,7 @@ import {ScrollerModule} from 'primeng/scroller';
 
 @Component({
   selector: 'app-ag-prime-contained-listbox-filter',
-  imports: [ListboxModule, FormsModule, CheckboxModule, JsonPipe, ScrollerModule, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
+  imports: [ListboxModule, FormsModule, CheckboxModule, ScrollerModule, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
   template: `
     <div class="h-8 flex flex-col gap-4 ">
       <p-inputgroup class="h-8">
