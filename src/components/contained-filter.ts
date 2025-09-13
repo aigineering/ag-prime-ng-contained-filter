@@ -6,10 +6,9 @@ import {
   FilterDisplayParams,
   IAfterGuiAttachedParams
 } from 'ag-grid-community';
-import {isInNumberArray, sortNumberArray} from '../../../../utils/binary-seatch'
+import {isInNumberArray, sortNumberArray} from './binary-seatch'
 import {FormsModule} from '@angular/forms';
-import {AgPrimeContainedListboxComponent} from '../../../ag-prime-contained-listbox/ag-prime-contained-listbox';
-import {doesFilterPass, GirdFromListFilter} from '../../../gird-from-list-filter/gird-from-list-filter';
+import {AgPrimeContainedListboxComponent} from './ag-prime-contained-listbox';
 
 @Component({
   selector: 'app-contained-filter',

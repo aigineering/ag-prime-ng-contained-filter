@@ -3,15 +3,12 @@ import {
   computed,
   effect,
   type ElementRef,
-  inject,
   input,
   model, OnInit,
-  signal,
   untracked,
   ViewChild
 } from '@angular/core';
-import {Countries} from '../../services/countries';
-import {ListboxChangeEvent, ListboxModule} from 'primeng/listbox';
+import {ListboxModule} from 'primeng/listbox';
 import {FormsModule} from '@angular/forms';
 import {JsonPipe} from '@angular/common';
 import {InputTextModule} from 'primeng/inputtext';
@@ -21,13 +18,9 @@ import {InputGroupModule} from 'primeng/inputgroup';
 import {InputGroupAddonModule} from 'primeng/inputgroupaddon';
 import {KeyFilterModule} from 'primeng/keyfilter';
 import {CheckboxModule} from 'primeng/checkbox';
-import {value} from '@primeuix/themes/dist/aura/knob';
 import {
-  binaryIndexOf,
-  compareSortedNumberArrays,
-  findIdInNumberArray,
-  removeFromBinarySortedNumberArray
-} from '../../utils/binary-seatch';
+  compareSortedNumberArrays
+} from './binary-seatch';
 import {ScrollerModule} from 'primeng/scroller';
 
 @Component({
@@ -83,7 +76,7 @@ import {ScrollerModule} from 'primeng/scroller';
 
   `
 })
-export class AgPrimeContainedListboxComponent implements  OnInit {
+export class AgPrimeContainedListboxComponent implements OnInit {
   ngOnInit(): void {
     console.log(" AgPrimeContainedListboxComponent ngOnInit");
     // this.focusInput();

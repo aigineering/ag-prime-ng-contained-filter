@@ -1,25 +1,19 @@
-import {Component, computed, inject, signal} from "@angular/core";
+import {Component, inject, signal} from "@angular/core";
 
 import {AgGridAngular} from "ag-grid-angular";
 import type {
   ColDef,
   GridOptions,
   GridState,
-  SelectableFilterParams,
   SideBarDef,
   StateUpdatedEvent
 } from "ag-grid-community";
 import {GridReadyEvent} from "ag-grid-community";
 import {AllCommunityModule, ModuleRegistry} from "ag-grid-community";
 import {HttpClient} from '@angular/common/http';
-import {CsvNumberFilter} from '../csv-filter/csv-filter';
-import {doesFilterPass, GirdFromListFilter, GridCsvFilter} from '../gird-from-list-filter/gird-from-list-filter';
-import {doesFilterPassContains, PersonFilter} from '../person-component';
 import {
   ContainedFilter,
-  ContainedInNumberFilter,
-  doesFilterPassContained
-} from '../grid/filters/contained-filter/contained-filter';
+} from './contained-filter';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -77,9 +71,7 @@ export class MyGrid {
     filter: true,
 
   };
-  autoGroupColumnDef: ColDef = {
-    minWidth: 200,
-  };
+
   http = inject(HttpClient);
   // Row Data: The data to be displayed.
 
@@ -113,7 +105,7 @@ export class MyGrid {
     {
       field: "mission",
     },
-    {field: "company", filter: {component: PersonFilter, doesFilterPass: doesFilterPassContains},},
+    {field: "company"},
     {field: "location"},
     {field: "price"},
     {field: "successful"},
@@ -122,7 +114,7 @@ export class MyGrid {
   ];
 
 
-  onGridReady(params: GridReadyEvent) {
+  onGridReady(_: GridReadyEvent) {
     this.http
       .get<any[]>('/data.json')
       .subscribe(data => this.rowData.set(data));
