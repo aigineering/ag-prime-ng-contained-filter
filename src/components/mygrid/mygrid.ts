@@ -15,6 +15,7 @@ import {HttpClient} from '@angular/common/http';
 import {CsvNumberFilter} from '../csv-filter/csv-filter';
 import {doesFilterPass, GirdFromListFilter, GridCsvFilter} from '../gird-from-list-filter/gird-from-list-filter';
 import {doesFilterPassContains, PersonFilter} from '../person-component';
+import {ContainedInNumberFilter, doesFilterPassContained} from '../grid/filters/contained-filter/contained-filter';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
 
@@ -94,7 +95,12 @@ export class MyGrid {
   rowData = signal([] as any[]);
   // Column Definitions: Defines & controls grid columns.
   colDefs: ColDef[] = [
-    {field: "id", filter: GridCsvFilter},
+    // {field: "id", filter: GridCsvFilter},
+    {
+      field: "id",
+      headerName: "id-v2",
+      filter: {component: ContainedInNumberFilter, doesFilterPass: doesFilterPassContained}
+    },
     {
       field: "date", filter: 'agSetColumnFilter', filterParams: {
         treeList: false
