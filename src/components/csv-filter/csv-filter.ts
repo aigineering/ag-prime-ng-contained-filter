@@ -43,7 +43,7 @@ import {CheckboxModule} from 'primeng/checkbox';
                  optionLabel="label"
                  optionValue="value"
                  [showToggleAll]="false"
-                 [virtualScroll]="true"
+                 [virtualScroll]="false"
                  [virtualScrollItemSize]="20"
                  [filter]="false"
                  emptyFilterMessage="No results found for '{{ listFilterValue() }}'"

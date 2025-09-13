@@ -24,7 +24,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 
 @Component({
   standalone: true,
-  imports: [AgGridAngular, CsvNumberFilter],
+  imports: [AgGridAngular],
   selector: "my-grid",
   template: `
     <div class="content flex flex-col h-full w-full">
