@@ -13,7 +13,7 @@ import {GridReadyEvent} from "ag-grid-community";
 import {AllCommunityModule, ModuleRegistry} from "ag-grid-community";
 import {HttpClient} from '@angular/common/http';
 import {CsvNumberFilter} from '../csv-filter/csv-filter';
-import {doesFilterPass, GirdFromListFilter} from '../gird-from-list-filter/gird-from-list-filter';
+import {doesFilterPass, GirdFromListFilter, GridCsvFilter} from '../gird-from-list-filter/gird-from-list-filter';
 import {doesFilterPassContains, PersonFilter} from '../person-component';
 
 ModuleRegistry.registerModules([AllCommunityModule]);
@@ -94,7 +94,7 @@ export class MyGrid {
   rowData = signal([] as any[]);
   // Column Definitions: Defines & controls grid columns.
   colDefs: ColDef[] = [
-    {field: "id", filter: {component: GirdFromListFilter, doesFilterPass: doesFilterPass}},
+    {field: "id", filter: GridCsvFilter},
     {
       field: "date", filter: 'agSetColumnFilter', filterParams: {
         treeList: false

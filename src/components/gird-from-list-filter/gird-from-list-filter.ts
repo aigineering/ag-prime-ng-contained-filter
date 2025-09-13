@@ -4,7 +4,7 @@ import {FormsModule} from '@angular/forms';
 
 import {CsvNumberFilter} from '../csv-filter/csv-filter';
 import type {IFilterDisplayAngularComp} from 'ag-grid-angular';
-import type {DoesFilterPassParams, FilterDisplayParams, IAfterGuiAttachedParams} from 'ag-grid-community';
+import type {ColumnFilter, DoesFilterPassParams, FilterDisplayParams, IAfterGuiAttachedParams} from 'ag-grid-community';
 
 @Component({
   standalone: true,
@@ -100,6 +100,32 @@ export class GirdFromListFilter implements IFilterDisplayAngularComp<any, any, s
     }
   }
 }
+
+const capitlizePipe = (value: string) => (!value || value.length == 0) ? '' : value.charAt(0).toUpperCase() + value.slice(1);
+
+export const GridCsvFilter: ColumnFilter = {
+  component: GirdFromListFilter,
+  handler: (params) => ({
+    doesFilterPass: (params) => {
+      return doesFilterPass(params);
+    },
+
+    getModelAsString: (model) => {
+      const itemsName = capitlizePipe(`${params.colDef.field ?? params.colDef.field ?? ''}`)
+
+      const parts = model == null || model === '' ? [] : model.split(' ').map((x: string) => parseInt(x)).filter((x: number) => !isNaN(x));
+      if (parts.length === 0) {
+        return `Any  ${params.colDef.field ?? params.colDef.field ?? ''}`;
+      }
+      if (parts.length < 3) {
+        return parts.join(', ');
+      }
+      return model.split(' ').length + ' provided';
+    }
+
+  }),
+}
+
 
 export function doesFilterPass({
                                  model,

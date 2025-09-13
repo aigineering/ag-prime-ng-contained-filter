@@ -3,7 +3,7 @@ import {Component, ViewChild} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 
 import type {IFilterDisplayAngularComp} from 'ag-grid-angular';
-import type {DoesFilterPassParams, FilterDisplayParams, IAfterGuiAttachedParams} from 'ag-grid-community';
+import type {ColumnFilter, DoesFilterPassParams, FilterDisplayParams, IAfterGuiAttachedParams} from 'ag-grid-community';
 
 @Component({
   standalone: true,
@@ -58,6 +58,8 @@ export class PersonFilter implements IFilterDisplayAngularComp<any, any, string>
     }
   }
 }
+
+
 
 export function doesFilterPassContains({
                                          model,
