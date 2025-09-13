@@ -1,4 +1,4 @@
-import {Component, computed, input, model, signal} from '@angular/core';
+import {Component, computed, type ElementRef, input, model, signal, ViewChild} from '@angular/core';
 import type {IFilterDisplayAngularComp} from 'ag-grid-angular';
 import {
   type ColumnFilter,
@@ -17,22 +17,23 @@ import {doesFilterPass, GirdFromListFilter} from '../../../gird-from-list-filter
   template: `
     <div class="flex flex-col gap-2 p-2 w-64">
       <div class="font-bold">Contained In Filter</div>
-      <app-ag-prime-contained-listbox-filter [options]="options()" [(model)]="currentModel"
+      <app-ag-prime-contained-listbox-filter #eFilter [options]="options()" [(model)]="currentModel"
                                              (modelChange)="exportModel()"
 
       ></app-ag-prime-contained-listbox-filter>
-
-      <div> found: {{ foundInOptions().length }}</div>
-      <div> missing: {{ missingInOptions().length }}</div>
     </div>
   `,
   styles: ``
 })
 export class ContainedInNumberFilter implements IFilterDisplayAngularComp<unknown, unknown, number[], unknown> {
   afterGuiAttached(params?: IAfterGuiAttachedParams): void {
-    console.log('ContainedInNumberFilter: afterGuiAttached');
+    if (!params?.suppressFocus) {
+      this.eFilter?.focusInput();
+    }
 
   }
+
+  @ViewChild('eFilter') eFilter!: AgPrimeContainedListboxComponent;
 
   afterGuiDetached(): void {
     console.log('ContainedInNumberFilter: afterGuiDetached');
@@ -41,7 +42,7 @@ export class ContainedInNumberFilter implements IFilterDisplayAngularComp<unknow
 
   params = signal<FilterDisplayParams<unknown, unknown, number[], unknown> | undefined>(undefined);
 
-  currentModel = signal<number[]>([]);
+  currentModel = signal<number[] | null>(null);
 
 
   exportModel = () => {
@@ -88,12 +89,12 @@ export class ContainedInNumberFilter implements IFilterDisplayAngularComp<unknow
   foundInOptions = computed(() => {
     const options = this.optionSet();
     const model = this.currentModel();
-    return model.filter(m => options.has(m));
+    return model?.filter(m => options.has(m)) ?? [];
   })
   missingInOptions = computed(() => {
     const options = this.optionSet();
     const model = this.currentModel();
-    return model.filter(m => !options.has(m));
+    return model?.filter(m => !options.has(m)) ?? [];
 
   })
 
@@ -129,7 +130,7 @@ export function doesFilterPassContained({
                                           model,
                                           node,
                                           handlerParams,
-                                        }: DoesFilterPassParams<any, any, number[]>): boolean {
+                                        }: DoesFilterPassParams<any, any, number[] | null>): boolean {
   if (model == null || model.length === 0) {
     return true;
   }
@@ -143,14 +144,13 @@ export function doesFilterPassContained({
 
 const capitlizePipe = (value: string) => (!value || value.length == 0) ? '' : value.charAt(0).toUpperCase() + value.slice(1);
 
-export const ContainedFilter: ColumnFilter<unknown, number, unknown, number[], unknown> = {
+export const ContainedFilter: ColumnFilter<unknown, number, unknown, number[] | null, unknown> = {
   component: ContainedInNumberFilter,
   handler: (params) => ({
     doesFilterPass: doesFilterPassContained,
 
 
     getModelAsString: (model) => {
-      const itemsName = capitlizePipe(`${params.colDef.field ?? params.colDef.field ?? ''}`)
 
       const parts = model || [];
       if (parts.length === 0) {

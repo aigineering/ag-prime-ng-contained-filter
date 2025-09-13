@@ -1,4 +1,15 @@
-import {Component, computed, effect, inject, input, model, signal, untracked} from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  type ElementRef,
+  inject,
+  input,
+  model, OnInit,
+  signal,
+  untracked,
+  ViewChild
+} from '@angular/core';
 import {Countries} from '../../services/countries';
 import {ListboxChangeEvent, ListboxModule} from 'primeng/listbox';
 import {FormsModule} from '@angular/forms';
@@ -23,13 +34,13 @@ import {ScrollerModule} from 'primeng/scroller';
   selector: 'app-ag-prime-contained-listbox-filter',
   imports: [ListboxModule, FormsModule, CheckboxModule, JsonPipe, ScrollerModule, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
   template: `
-    <div class="m-3 h-8 flex flex-col gap-1 ">
+    <div class="h-8 flex flex-col gap-4 ">
       <p-inputgroup class="h-8">
         <p-inputgroup-addon>
           <i class="pi pi-filter-fill"></i>
         </p-inputgroup-addon>
 
-        <input pInputText type="text" [(ngModel)]="filterString"
+        <input pInputText #eFilterText type="text" [(ngModel)]="filterString"
                [pKeyFilter]="allowSpaceAndNum"
 
         />
@@ -37,11 +48,15 @@ import {ScrollerModule} from 'primeng/scroller';
           <div class="pi pi-times text-red-400" (click)="reset()"></div>
         </p-inputgroup-addon>
       </p-inputgroup>
+      <div>
+
+      </div>
+
     </div>
-    <div class="flex flex-col gap-1 ">
-      <p-virtualscroller [items]="filteredOptions()" [itemSize]="20" [class]="optionsHeightClass()">
+    <div class="flex flex-col gap-1 m-1">
+      <p-virtualscroller [items]="filteredOptions()" [itemSize]="24" [class]="optionsHeightClass()">
         <ng-template #item let-item let-options="options">
-          <div class="flex items-center p-1" style="height: 20px;">
+          <div class="flex items-center p-1" style="height: 24px;">
             <p-checkbox id="item-{{item}}" [ngModel]="stateForOption(item)"
                         (ngModelChange)="toggleOptionInSelected(item,$event)" [binary]="true"/>
             <label for="item-{{item}}" class="ml-2"> {{ item }} </label>
@@ -49,51 +64,32 @@ import {ScrollerModule} from 'primeng/scroller';
           </div>
         </ng-template>
       </p-virtualscroller>
-      <!--      <p-listbox #listbox class="!bg-inherit !border-none !shadow-none"-->
-      <!--                 [filterValue]="lastFilterPart()"-->
-      <!--                 [options]="mappedOptions()"-->
-      <!--                 [(ngModel)]="selectedAvailableOptions"-->
-      <!--                 style="h-[300px"-->
-      <!--                 (ngModelChange)="syncSelectedToFilterString($event)"-->
-      <!--                 [multiple]="true"-->
-      <!--                 [checkbox]="true"-->
-      <!--                 optionLabel="label"-->
-      <!--                 optionValue="value"-->
-      <!--                 [showToggleAll]="false"-->
-      <!--                 [virtualScroll]="true"-->
-      <!--                 [virtualScrollItemSize]="32"-->
-      <!--                 [filter]="false"-->
-      <!--                 emptyFilterMessage="No results found for '{{ lastFilterPart() }}'"-->
-      <!--                 [filterBy]="'label'"-->
-      <!--      >-->
-
-
-      <!--      </p-listbox>-->
-
-      @if (selectedUnavailableOptions().length > 0) {
-        <div>
-          @for (x of selectedUnavailableOptions(); track x) {
-            <p-tag icon="pi pi-times" severity="danger" (click)="unSelectUnavailableOption(x)">{{ x }}</p-tag>
-          }
-        </div>
-      }
     </div>
+
+    @if (selectedUnavailableOptions().length > 0) {
+      <div>
+        @for (x of selectedUnavailableOptions(); track x) {
+          <p-tag icon="pi pi-times" class="m-1 p-1" severity="danger" (click)="unSelectUnavailableOption(x)">{{ x }}
+          </p-tag>
+        }
+      </div>
+    }
   `,
   styles: `
     :host {
       display: block;
     }
 
-    /*  As of version 20 primeng doesn't provide a better way to do this.*/
-    :host ::ng-deep .csv-filter .p-listbox-option {
-      padding: 0.1rem 0.75rem;
-    }
 
   `
 })
-export class AgPrimeContainedListboxComponent {
+export class AgPrimeContainedListboxComponent implements  OnInit {
+  ngOnInit(): void {
+    console.log(" AgPrimeContainedListboxComponent ngOnInit");
+    // this.focusInput();
+  }
 
-  optionsHeightClass = input('h-[300px] max-h-[300px]');
+  optionsHeightClass = input('h-[200px] max-h-[200px]');
   options = input.required<number[]>();
   filteredOptions = computed(() => {
       if (this.lastFilterPart() == '') return this.options();
@@ -101,6 +97,16 @@ export class AgPrimeContainedListboxComponent {
     }
   );
 
+  @ViewChild('eFilterText') eFilterText!: ElementRef;
+  focusInput = () => {
+    console.error(" AgPrimeContainedListboxComponent focusInput");
+    untracked(() => {
+      setTimeout(() => {
+        this.eFilterText?.nativeElement?.focus();
+        this.eFilterText?.nativeElement?.select();
+      }, 100);
+    });
+  }
   reset = () => {
     this.filterString.set('');
   }
@@ -220,19 +226,22 @@ export class AgPrimeContainedListboxComponent {
     const set = new Set(arr);
     return Array.from(set).sort((a, b) => a - b);
   });
-  model = model<number[]>([]);
+  model = model<number[] | null>(null);
 
 
   constructor() {
     effect(() => {
       // component -> model
       const model = this.filterModel();
+      if (model.length === 0) {
+        this.model.set(null);
+        return;
+      }
       this.model.set(model);
-      console.log(' AgPrimeContainedListboxComponent filterModel effect', model);
     });
     effect(() => {
       // model -> component
-      const newModel = this.model();
+      const newModel = this.model() ?? [];
       if (compareSortedNumberArrays(newModel, this.filterModel())) {
         return;
       }

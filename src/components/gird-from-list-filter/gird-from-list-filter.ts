@@ -50,7 +50,6 @@ export class GirdFromListFilter implements IFilterDisplayAngularComp<any, any, s
     this.filterParams = params;
 
     this.refresh(params);
-    this.rebuildIndex();
 
   }
 

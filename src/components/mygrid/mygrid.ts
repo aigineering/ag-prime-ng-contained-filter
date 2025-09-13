@@ -102,7 +102,6 @@ export class MyGrid {
     // {field: "id", filter: GridCsvFilter},
     {
       field: "id",
-      headerName: "id-v2",
       filter: ContainedFilter
     },
     {
