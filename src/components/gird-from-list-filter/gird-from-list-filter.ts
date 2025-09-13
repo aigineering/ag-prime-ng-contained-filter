@@ -87,8 +87,6 @@ export class GirdFromListFilter implements IFilterDisplayAngularComp<any, any, s
   }
 
   onInputChanged = (newValue: string) => {
-    console.log("GirdFromListFilter agOnInputChanged", newValue);
-    // this.filterText.set(newValue);
     this.filterParams.onModelChange(this.filterText());
   }
 

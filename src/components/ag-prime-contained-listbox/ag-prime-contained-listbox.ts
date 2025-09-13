@@ -17,10 +17,11 @@ import {
   findIdInNumberArray,
   removeFromBinarySortedNumberArray
 } from '../../utils/binary-seatch';
+import {ScrollerModule} from 'primeng/scroller';
 
 @Component({
   selector: 'app-ag-prime-contained-listbox-filter',
-  imports: [ListboxModule, FormsModule, CheckboxModule, JsonPipe, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
+  imports: [ListboxModule, FormsModule, CheckboxModule, JsonPipe, ScrollerModule, KeyFilterModule, InputTextModule, TagModule, FluidModule, InputGroupModule, InputGroupAddonModule],
   template: `
     <div class="m-3 h-8 flex flex-col gap-1 ">
       <p-inputgroup class="h-8">
@@ -38,26 +39,36 @@ import {
       </p-inputgroup>
     </div>
     <div class="flex flex-col gap-1 ">
+      <p-virtualscroller [items]="filteredOptions()" [itemSize]="20" [class]="optionsHeightClass()">
+        <ng-template #item let-item let-options="options">
+          <div class="flex items-center p-1" style="height: 20px;">
+            <p-checkbox id="item-{{item}}" [ngModel]="stateForOption(item)"
+                        (ngModelChange)="toggleOptionInSelected(item,$event)" [binary]="true"/>
+            <label for="item-{{item}}" class="ml-2"> {{ item }} </label>
 
-      <p-listbox #listbox class="!bg-inherit !border-none !shadow-none"
-                 [filterValue]="filterValue()"
-                 [options]="mappedOptions()"
-                 [(ngModel)]="selectedAvailableOptions"
-                 (ngModelChange)="syncSelectedToFilterString($event)"
-                 [multiple]="true"
-                 [checkbox]="true"
-                 optionLabel="label"
-                 optionValue="value"
-                 [showToggleAll]="false"
-                 [virtualScroll]="false"
-                 [virtualScrollItemSize]="20"
-                 [filter]="false"
-                 emptyFilterMessage="No results found for '{{ filterValue() }}'"
-                 [filterBy]="'label'"
-      >
+          </div>
+        </ng-template>
+      </p-virtualscroller>
+      <!--      <p-listbox #listbox class="!bg-inherit !border-none !shadow-none"-->
+      <!--                 [filterValue]="lastFilterPart()"-->
+      <!--                 [options]="mappedOptions()"-->
+      <!--                 [(ngModel)]="selectedAvailableOptions"-->
+      <!--                 style="h-[300px"-->
+      <!--                 (ngModelChange)="syncSelectedToFilterString($event)"-->
+      <!--                 [multiple]="true"-->
+      <!--                 [checkbox]="true"-->
+      <!--                 optionLabel="label"-->
+      <!--                 optionValue="value"-->
+      <!--                 [showToggleAll]="false"-->
+      <!--                 [virtualScroll]="true"-->
+      <!--                 [virtualScrollItemSize]="32"-->
+      <!--                 [filter]="false"-->
+      <!--                 emptyFilterMessage="No results found for '{{ lastFilterPart() }}'"-->
+      <!--                 [filterBy]="'label'"-->
+      <!--      >-->
 
 
-      </p-listbox>
+      <!--      </p-listbox>-->
 
       @if (selectedUnavailableOptions().length > 0) {
         <div>
@@ -80,19 +91,39 @@ import {
 
   `
 })
-export class AgPrimeContainedListboxComponent extends ListboxModule {
+export class AgPrimeContainedListboxComponent {
 
-  filterValue = signal('');
+  optionsHeightClass = input('h-[300px] max-h-[300px]');
   options = input.required<number[]>();
+  filteredOptions = computed(() => {
+      if (this.lastFilterPart() == '') return this.options();
+      return this.options().filter(x => x.toString().includes(this.lastFilterPart()));
+    }
+  );
 
   reset = () => {
     this.filterString.set('');
-    this.selectedAvailableOptions.set([]);
   }
+  toggleOptionInSelected = (id: number, newState: boolean) => {
+    if (newState) {
+      this.addIdToFilter(id);
+    } else {
+      this.removeFromFilter(id);
+    }
+  };
+  stateForOption = (id: number) => {
+    if ((this.filterString() ?? '').trim().length == 0) {
+      return true
+    }
+    return this.selectedAvailableOptionsSet().has(id);
+  }
+
   mappedOptions = computed(() => this.options().map(x => ({
     label: x, value: x
   })));
-  selectedAvailableOptions = model<number[]>([]);
+  selectedAvailableOptionsSet = computed(() => {
+    return new Set([...this.filterModel()].filter(x => this.optionsSet().has(x)));
+  })
 
   selectedUnavailableOptions = computed(() => {
     return [...this.filterModel()].filter(x => !this.optionsSet().has(x));
@@ -108,7 +139,23 @@ export class AgPrimeContainedListboxComponent extends ListboxModule {
   removeFromFilter = (id: number) => {
     this.filterString.set(this.removeFromFilterIfExists(this.filterString(), id));
   };
-
+  lastFilterPart = computed(() => {
+    if (this.filterString() === '') {
+      return '';
+    }
+    const lastPart = this.filterString().split(this.inputSeparator()).pop() ?? '';
+    if (lastPart === '') {
+      return '';
+    }
+    const num = parseInt(lastPart, 10);
+    if (isNaN(num)) {
+      return '';
+    }
+    if (this.optionsSet().has(num)) {
+      return ''
+    }
+    return lastPart;
+  });
 
   addToFilterString = (filter: string, id: number) => {
     const optToAdd = id.toString()
@@ -118,7 +165,21 @@ export class AgPrimeContainedListboxComponent extends ListboxModule {
     if (hasValue !== undefined) {
       return filter;
     }
-
+    // check if the last part is contained in optToAdd
+    if (parts.length > 0) {
+      const lastPart = parts[parts.length - 1];
+      if (lastPart !== '') {
+        if (lastPart === optToAdd) {
+          return filter;
+        }
+        // is lastPart substring of optToAdd
+        if (optToAdd.includes(lastPart)) {
+          parts[parts.length - 1] = optToAdd;
+          parts.push(lastPart);
+          return parts.join(this.inputSeparator())
+        }
+      }
+    }
     parts.push(optToAdd);
     return parts.join(this.inputSeparator())
   }
@@ -163,7 +224,6 @@ export class AgPrimeContainedListboxComponent extends ListboxModule {
 
 
   constructor() {
-    super();
     effect(() => {
       // component -> model
       const model = this.filterModel();
@@ -184,23 +244,7 @@ export class AgPrimeContainedListboxComponent extends ListboxModule {
       }
       console.log(' AgPrimeContainedListboxComponent model effect', newModel);
     });
-    effect(() => {
-        // filterModel -> selectedUnavailableOptions & selectedAvailableOptions
-        const model = this.filterModel();
-        const optionsSet = this.optionsSet();
-        const available: number[] = [];
-        const unavailable: number[] = [];
-        for (const id of model) {
-          if (optionsSet.has(id)) {
-            available.push(id);
-          } else {
-            unavailable.push(id);
-          }
-        }
 
-        this.selectedAvailableOptions.set(available);
 
-      }
-    );
   }
 }

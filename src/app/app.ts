@@ -12,8 +12,8 @@ import {JsonPipe} from '@angular/common';
   imports: [RouterOutlet, ButtonDemo, CsvNumberFilter, MyGrid, AgPrimeContainedListboxComponent, JsonPipe],
   template: `
     <div class="w-screen h-screen flex flex-col gap-1">
-      <!--      <my-grid class="h-screen"></my-grid>-->
-      <app-ag-prime-contained-listbox-filter [options]="options()" [(model)]="model"/>
+            <my-grid class="h-screen"></my-grid>
+<!--      <app-ag-prime-contained-listbox-filter [options]="options()" [(model)]="model"/>-->
       {{ model() | json }}
     </div>
   `,
