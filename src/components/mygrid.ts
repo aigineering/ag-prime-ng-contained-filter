@@ -26,6 +26,8 @@ ModuleRegistry.registerModules([AllCommunityModule]);
   imports: [AgGridAngular],
   selector: "my-grid",
   template: `
+    <h2 class="text-2xl font-bold">Contained in custom filter</h2>
+    <h3 class="text-lg">The "id" filter supports a space seperated list of ids to filter by. You can select & copy few of the ids and paste them in the filter. Compare to the date string filter.</h3>
     <div class="content flex flex-col h-full w-full">
       <ag-grid-angular
         class="w-full h-full"
